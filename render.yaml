@@ -70,8 +70,8 @@ services:
     region: singapore
     plan: free
     image:
-      # Replace with the rebuilt image after its backend URL is baked in.
-      url: ghcr.io/ashit-rai/rms-frontend@sha256:52782278582a7470fa5c3cf022e9794ad292c06a74287a3168d74199d542cfbb
+      # Built from rms-frontend commit cb2cbdd with the planned backend URL.
+      url: ghcr.io/ashit-rai/rms-frontend@sha256:19001363e36e5a0cef98c7decfd127937046b475ee46557133ec1d0ae59e9cab
       creds:
         fromRegistryCreds:
           name: github
