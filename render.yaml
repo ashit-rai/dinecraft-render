@@ -1,0 +1,81 @@
+# Three GHCR images; builds stay in GitHub Actions.
+# Uses the existing free dinecraft-postgres database without managing its settings.
+services:
+  - type: web
+    name: dinecraft-ai
+    runtime: image
+    region: singapore
+    plan: free
+    image:
+      url: ghcr.io/ashit-rai/rms-ai-service@sha256:bd002848de384050b7db589758f8fac8950af1e1133274e7812c84a73403eb43
+      creds:
+        fromRegistryCreds:
+          name: github
+    healthCheckPath: /health
+    envVars:
+      - key: AI_ENABLED
+        value: "false"
+      - key: OPENAI_API_KEY
+        value: ""
+
+  - type: web
+    name: dinecraft-backend
+    runtime: image
+    region: singapore
+    plan: free
+    image:
+      url: ghcr.io/ashit-rai/rms-backend@sha256:97c01e0d97dea9c10359e8308a4799466c82bbb7b3646ba6a8a9e71377062ccf
+      creds:
+        fromRegistryCreds:
+          name: github
+    healthCheckPath: /health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: JDBC_DATABASE_URL
+        value: jdbc:postgresql://dpg-dc8ngn6q1p3s738lk6m0-a:5432/dinecraft_postgres
+      - key: JDBC_DATABASE_USER
+        fromDatabase:
+          name: dinecraft-postgres
+          property: user
+      - key: JDBC_DATABASE_PASSWORD
+        fromDatabase:
+          name: dinecraft-postgres
+          property: password
+      - key: DB_MIGRATE
+        value: "true"
+      - key: AI_ENABLED
+        value: "true"
+      - key: AI_SERVICE_URL
+        fromService:
+          name: dinecraft-ai
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CORS_ORIGIN
+        fromService:
+          name: dinecraft-frontend
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: BILL_PUBLIC_BASE_URL
+        fromService:
+          name: dinecraft-backend
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: RESTAURANT_TIME_ZONE
+        value: Asia/Kolkata
+
+  - type: web
+    name: dinecraft-frontend
+    runtime: image
+    region: singapore
+    plan: free
+    image:
+      # Replace with the rebuilt image after its backend URL is baked in.
+      url: ghcr.io/ashit-rai/rms-frontend@sha256:52782278582a7470fa5c3cf022e9794ad292c06a74287a3168d74199d542cfbb
+      creds:
+        fromRegistryCreds:
+          name: github
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "80"
